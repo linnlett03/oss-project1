@@ -6,6 +6,7 @@ import pygame
 from settings import (
     WIDTH, HEIGHT, FPS, TITLE, HIGHSCORE_FILE,
     ENEMY_SPAWN_MS, START_LIVES, SCORE_PER_ENEMY,
+    SCORE_PER_LEVEL, SPAWN_MS_STEP, SPAWN_MS_MAX_REDUCTION,
     WHITE, YELLOW, RED, HUD_SHADE, GAME_OVER_SHADE,
 )
 from entities import Background, Player, Enemy
@@ -36,7 +37,6 @@ class Game:
         self.clock = pygame.time.Clock()
         self.font = pygame.font.Font(None, 32)
         self.big_font = pygame.font.Font(None, 72)
-        pygame.time.set_timer(SPAWN_ENEMY, ENEMY_SPAWN_MS)
         self.background = Background()
         # 밝은 배경 위에서도 글자가 보이도록 깔아 줄 반투명 어두운 막
         self.hud_shade = pygame.Surface((WIDTH, 44), pygame.SRCALPHA)
@@ -57,7 +57,21 @@ class Game:
         self.all_sprites.add(self.player)
         self.score = 0
         self.lives = START_LIVES
+        self.level = 1
+        pygame.time.set_timer(SPAWN_ENEMY, self.spawn_interval())
         self.game_over = False
+
+    def spawn_interval(self):
+        """현재 레벨의 적 생성 간격(ms). 레벨마다 SPAWN_MS_STEP 씩 줄되, 최대 SPAWN_MS_MAX_REDUCTION 까지만 줄어든다."""
+        reduction = min((self.level - 1) * SPAWN_MS_STEP, SPAWN_MS_MAX_REDUCTION)
+        return ENEMY_SPAWN_MS - reduction
+
+    def update_level(self):
+        """점수로 레벨을 다시 계산하고, 레벨이 바뀌었으면 적 생성 타이머를 새 간격으로 다시 맞춘다."""
+        new_level = self.score // SCORE_PER_LEVEL + 1
+        if new_level != self.level:
+            self.level = new_level
+            pygame.time.set_timer(SPAWN_ENEMY, self.spawn_interval())
 
     # ---------------- 입력 ----------------
     def handle_events(self):
@@ -105,6 +119,7 @@ class Game:
         hits = pygame.sprite.groupcollide(self.bullets, self.enemies, True, True)
         enemy_hits = sum(len(hit_enemies) for hit_enemies in hits.values())
         self.score += enemy_hits * SCORE_PER_ENEMY
+        self.update_level()
 
         hit_enemies = pygame.sprite.spritecollide(self.player, self.enemies, True)
         self.lives -= len(hit_enemies)
@@ -145,6 +160,7 @@ class Game:
         self.draw_text(f"SCORE: {self.score}", self.font, WHITE, topleft=(10, 10))
         if self.game_over:
             self.draw_game_over()
+        self.draw_text(f"LV {self.level}", self.font, YELLOW, midtop=(WIDTH // 2, 10))
         pygame.display.flip()
 
     def draw_title(self):
