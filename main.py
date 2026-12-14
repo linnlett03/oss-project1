@@ -39,7 +39,7 @@ class Game:
         pygame.time.set_timer(SPAWN_ENEMY, ENEMY_SPAWN_MS)
         self.background = Background()
         # 밝은 배경 위에서도 글자가 보이도록 깔아 줄 반투명 어두운 막
-        self.hud_shade = pygame.Surface((WIDTH, 44), pygame.SRCALPHA)
+        self.hud_shade = pygame.Surface((WIDTH, 74), pygame.SRCALPHA)  # 점수 아래 최고 점수 줄까지 덮도록 74까지 늘림
         self.hud_shade.fill(HUD_SHADE)
         self.dark_shade = pygame.Surface((WIDTH, HEIGHT), pygame.SRCALPHA)  # 시작·게임 오버 화면용
         self.dark_shade.fill(GAME_OVER_SHADE)
@@ -143,6 +143,7 @@ class Game:
         self.screen.blit(self.hud_shade, (0, 0))  # 점수·생명 글자 뒤 어두운 띠
         self.draw_text(f"LIVES: {self.lives}", self.font, WHITE, topright=(WIDTH - 10, 10))
         self.draw_text(f"SCORE: {self.score}", self.font, WHITE, topleft=(10, 10))
+        self.draw_text(f"BEST: {self.high_score}", self.font, YELLOW, topleft=(10, 40))  # 점수 아래에 최고 점수 표시
         if self.game_over:
             self.draw_game_over()
         pygame.display.flip()
