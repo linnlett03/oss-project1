@@ -58,7 +58,8 @@ class Game:
         self.score = 0
         self.lives = START_LIVES
         self.level = 1
-        pygame.time.set_timer(SPAWN_ENEMY, self.spawn_interval())
+        self.current_spawn_ms = None  # 지금 타이머에 걸린 간격 — None 이면 아래 호출에서 반드시 새로 건다
+        self.apply_spawn_interval()
         self.game_over = False
 
     def spawn_interval(self):
@@ -71,7 +72,16 @@ class Game:
         new_level = self.score // SCORE_PER_LEVEL + 1
         if new_level != self.level:
             self.level = new_level
-            pygame.time.set_timer(SPAWN_ENEMY, self.spawn_interval())
+            self.apply_spawn_interval()
+
+    def apply_spawn_interval(self):
+        """현재 레벨의 생성 간격이 타이머에 걸린 간격과 다를 때만 타이머를 다시 건다.
+        감소 상한(SPAWN_MS_MAX_REDUCTION)에 닿은 뒤에는 레벨이 올라도 간격이 같으므로
+        타이머를 다시 걸지 않는다 — 다시 걸면 카운트가 처음부터 시작돼 적 생성이 한 번 밀린다."""
+        interval = self.spawn_interval()
+        if interval != self.current_spawn_ms:
+            pygame.time.set_timer(SPAWN_ENEMY, interval)
+            self.current_spawn_ms = interval
 
     # ---------------- 입력 ----------------
     def handle_events(self):
