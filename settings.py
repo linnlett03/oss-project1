@@ -39,6 +39,11 @@ ENEMY_SPEED_MIN = 2
 ENEMY_SPEED_MAX = 4
 ENEMY_SPAWN_MS = 700  # 몇 밀리초마다 적이 하나씩 나타나는가
 
+# 레벨 (점수에 따라 적이 더 자주 나타남)
+SCORE_PER_LEVEL = 100       # 이 점수마다 레벨이 1 오른다
+SPAWN_MS_STEP = 60          # 레벨이 1 오를 때마다 줄어드는 적 생성 간격(ms)
+SPAWN_MS_MAX_REDUCTION = 300  # 적 생성 간격이 줄어드는 최대치(ms) → 최소 간격 400ms
+
 # 게임 규칙
 START_LIVES = 3
 SCORE_PER_ENEMY = 10
