@@ -193,7 +193,8 @@ class Game:
         self.draw_text("GAME OVER", self.big_font, RED, center=(cx, HEIGHT // 2 - 35))
         self.draw_text(f"SCORE: {self.score}", self.font, WHITE, center=(cx, HEIGHT // 2 + 25))
         self.draw_text(f"HIGH SCORE: {self.high_score}", self.font, YELLOW, center=(cx, HEIGHT // 2 + 65))
-        self.draw_text("Press R to restart", self.font, WHITE, center=(cx, HEIGHT // 2 + 105))
+        self.draw_text(f"LEVEL: {self.level}", self.font, YELLOW, center=(cx, HEIGHT // 2 + 105))
+        self.draw_text("Press R to restart", self.font, WHITE, center=(cx, HEIGHT // 2 + 145))
 
     # ---------------- 게임 루프 ----------------
     def step(self):
